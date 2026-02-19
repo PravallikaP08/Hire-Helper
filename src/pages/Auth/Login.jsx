@@ -127,9 +127,11 @@ const Login = () => {
                 <input type="checkbox" style={{ accentColor: 'var(--primary)', width: '16px', height: '16px' }} />
                 Remember me
               </label>
-              <Link to="/forgot-password" style={{ color: 'var(--primary)', fontSize: '0.9rem', fontWeight: 600 }}>
-                Forgot password?
+              <Link to="/forgot" style={{ color: 'var(--primary)' }}>
+                 Forgot password?
               </Link>
+
+
             </div>
 
             <button type="submit" className="btn btn-primary" style={{ width: '100%', marginBottom: '2rem', padding: '1rem' }}>
