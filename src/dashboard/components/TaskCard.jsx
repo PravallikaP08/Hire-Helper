@@ -1,15 +1,15 @@
 import React from "react";
-import { MapPin, Clock, Star } from "phosphor-react";
+import { MapPin, Clock, Star, Trash } from "phosphor-react";
 
 function formatPrice(price) {
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency: "USD",
+    currency: "INR",
     maximumFractionDigits: 0,
   }).format(price);
 }
 
-export default function TaskCard({ task, onOpen }) {
+export default function TaskCard({ task, onOpen, onDelete }) {
   return (
     <article
       className="hh-task-card"
@@ -34,10 +34,31 @@ export default function TaskCard({ task, onOpen }) {
           </div>
         </div>
 
-        <span className="hh-badge">
-          <Star size={14} weight="fill" />
-          {task.rating.toFixed(1)}
-        </span>
+        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+          {onDelete && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelete(task.id);
+              }}
+              style={{
+                background: "transparent",
+                border: "none",
+                cursor: "pointer",
+                padding: "4px",
+                color: "#ef4444",
+                display: "flex"
+              }}
+              title="Delete task"
+            >
+              <Trash size={18} weight="fill" />
+            </button>
+          )}
+          <span className="hh-badge">
+            <Star size={14} weight="fill" />
+            {task.rating.toFixed(1)}
+          </span>
+        </div>
       </div>
 
       <div className="hh-task-meta">

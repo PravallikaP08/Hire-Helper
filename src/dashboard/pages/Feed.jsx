@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { useOutletContext } from "react-router-dom";
 import { FunnelSimple, XCircle, MapPin } from "phosphor-react";
 
@@ -9,28 +9,53 @@ import { TASKS, NEARBY_HELPERS } from "../data/tasks";
 export default function Feed() {
   const { searchQuery, setSearchQuery } = useOutletContext();
   const [selectedTask, setSelectedTask] = useState(null);
+  const [tasksState, setTasksState] = useState(TASKS);
+
+  useEffect(() => {
+    setTasksState([...TASKS]);
+  }, []);
+
+  const handleDelete = (taskId) => {
+    if (window.confirm("Are you sure you want to delete this task?")) {
+      const index = TASKS.findIndex(t => t.id === taskId);
+      if (index !== -1) {
+        TASKS.splice(index, 1);
+        localStorage.setItem("hh_tasks", JSON.stringify(TASKS));
+      }
+      setTasksState([...TASKS]);
+    }
+  };
 
   const filtered = useMemo(() => {
+    let result = tasksState;
+    const raw = localStorage.getItem("user");
+    const user = raw ? JSON.parse(raw) : null;
+
+    // Role-based visibility for Feed
+    if (user && user.role === "User") {
+      result = result.filter(t => t.authorId !== user.email);
+    }
+
     const q = (searchQuery || "").trim().toLowerCase();
-    if (!q) return TASKS;
-    return TASKS.filter((t) => {
+    if (!q) return result;
+    return result.filter((t) => {
       const haystack = [
         t.title,
         t.category,
         t.location,
         t.time,
         t.description,
-        t.helper?.name,
+        ...(t.helpers ? t.helpers.map(h => h.name) : [])
       ]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [searchQuery]);
+  }, [searchQuery, tasksState]);
 
-  const handleRequest = (task) => {
-    alert(`Request sent to ${task.helper.name} for "${task.title}".`);
+  const handleRequest = (task, helper) => {
+    alert(`Request sent to ${helper.name} for "${task.title}".`);
     setSelectedTask(null);
   };
 
@@ -64,7 +89,7 @@ export default function Feed() {
       {filtered.length ? (
         <section className="hh-cards">
           {filtered.map((task) => (
-            <TaskCard key={task.id} task={task} onOpen={setSelectedTask} />
+            <TaskCard key={task.id} task={task} onOpen={setSelectedTask} onDelete={handleDelete} />
           ))}
         </section>
       ) : (

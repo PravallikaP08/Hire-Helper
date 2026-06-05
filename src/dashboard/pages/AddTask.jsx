@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import { PlusCircle } from "phosphor-react";
-import { TASK_CATEGORIES } from "../data/tasks";
+import { TASK_CATEGORIES, TASKS } from "../data/tasks";
+import { useNavigate } from "react-router-dom";
 
 export default function AddTask() {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     title: "",
     category: TASK_CATEGORIES[0],
@@ -12,13 +14,40 @@ export default function AddTask() {
     price: "",
     description: "",
     image: null,
+    imageName: null,
   });
 
   const update = (key, value) => setForm((p) => ({ ...p, [key]: value }));
 
   const submit = (e) => {
     e.preventDefault();
-    alert("Task created (dummy). It will appear in your My Tasks in a real backend.");
+    
+    // Create new task object
+    const newTask = {
+      id: "t" + Date.now(),
+      title: form.title,
+      category: form.category,
+      location: form.location,
+      time: `${form.startTime.replace("T", " ")} to ${form.endTime.replace("T", " ")}`,
+      rating: 5.0, // Default rating for new task
+      price: Number(form.price),
+      description: form.description,
+      image: form.image || "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?q=80&w=600&auto=format&fit=crop",
+      helper: {
+        name: "Pending Helper",
+        photo: "https://i.pravatar.cc/160?img=1",
+        experience: "N/A",
+        rating: 0,
+        availability: "Pending",
+        whyChoose: "Waiting for a helper to accept."
+      }
+    };
+
+    // Add to TASKS store
+    TASKS.unshift(newTask);
+    localStorage.setItem("hh_tasks", JSON.stringify(TASKS));
+
+    alert("Task created successfully! You can view it in your feed.");
     setForm({
       title: "",
       category: TASK_CATEGORIES[0],
@@ -28,7 +57,9 @@ export default function AddTask() {
       price: "",
       description: "",
       image: null,
+      imageName: null,
     });
+    navigate("/dashboard");
   };
 
   return (
@@ -125,12 +156,20 @@ export default function AddTask() {
               accept="image/*"
               onChange={(e) => {
                 const file = e.target.files?.[0] || null;
-                update("image", file);
+                if (file) {
+                  const reader = new FileReader();
+                  reader.onloadend = () => {
+                    setForm(p => ({ ...p, image: reader.result, imageName: file.name }));
+                  };
+                  reader.readAsDataURL(file);
+                } else {
+                  setForm(p => ({ ...p, image: null, imageName: null }));
+                }
               }}
             />
-            {form.image ? (
+            {form.imageName ? (
               <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: "0.15rem" }}>
-                Selected: {form.image.name}
+                Selected: {form.imageName}
               </span>
             ) : (
               <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: "0.15rem" }}>

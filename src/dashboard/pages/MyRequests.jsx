@@ -4,119 +4,194 @@ import { PaperPlaneTilt } from "phosphor-react";
 const INITIAL = [
   {
     id: "mr1",
-    taskTitle: "Garden Cleanup",
-    helperName: "Mila Davis",
-    helperPhoto: "https://i.pravatar.cc/120?img=33",
+    taskTitle: "Clean Backyard",
+    location: "Bhubaneswar",
+    ownerInitial: "R",
+    ownerName: "Rahul",
+    date: "2 March 2026",
     status: "Pending",
-    eta: "Waiting for confirmation",
+    icon: "🌱"
   },
   {
     id: "mr2",
-    taskTitle: "Deep Clean Apartment",
-    helperName: "Aisha Khan",
-    helperPhoto: "https://i.pravatar.cc/120?img=5",
+    taskTitle: "Fix Leaky Faucet",
+    location: "Patna",
+    ownerInitial: "A",
+    ownerName: "Anita",
+    date: "25 Feb 2026",
     status: "Accepted",
-    eta: "Scheduled for tomorrow · 9:00 AM",
+    icon: "🔧"
   },
   {
     id: "mr3",
-    taskTitle: "Wall Shelf Installation",
-    helperName: "Daniel Lee",
-    helperPhoto: "https://i.pravatar.cc/120?img=20",
-    status: "Declined",
-    eta: "Try requesting another helper",
+    taskTitle: "Move Furniture",
+    location: "Rourkela",
+    ownerInitial: "V",
+    ownerName: "Vikram",
+    date: "18 Feb 2026",
+    status: "Rejected",
+    icon: "📦"
+  },
+  {
+    id: "mr4",
+    taskTitle: "Tutoring Math",
+    location: "Cuttack",
+    ownerInitial: "A",
+    ownerName: "Amit",
+    date: "12 Jan 2026",
+    status: "Accepted",
+    icon: "📐"
+  },
+  {
+    id: "mr5",
+    taskTitle: "Repair Kitchen",
+    location: "Mumbai",
+    ownerInitial: "S",
+    ownerName: "Samir",
+    date: "3 March 2026",
+    status: "Pending",
+    icon: "🍳"
   },
 ];
 
-function StatusPill({ status }) {
+function StatusBadge({ status }) {
   const map = {
-    Pending: { bg: "rgba(37,99,235,0.10)", bd: "rgba(37,99,235,0.20)", fg: "#1d4ed8" },
-    Accepted: { bg: "rgba(34,197,94,0.10)", bd: "rgba(34,197,94,0.22)", fg: "#166534" },
-    Declined: { bg: "rgba(239,68,68,0.10)", bd: "rgba(239,68,68,0.22)", fg: "#991b1b" },
+    Pending: { bg: "#fef3c7", color: "#d97706", dot: "#f59e0b" },
+    Accepted: { bg: "#dcfce7", color: "#16a34a", dot: "#22c55e" },
+    Rejected: { bg: "#fee2e2", color: "#dc2626", dot: "#ef4444" },
   };
   const cfg = map[status] || map.Pending;
   return (
-    <span className="hh-badge" style={{ background: cfg.bg, borderColor: cfg.bd, color: cfg.fg }}>
+    <span style={{ 
+      background: cfg.bg, 
+      color: cfg.color, 
+      padding: "0.25rem 0.65rem", 
+      borderRadius: "20px",
+      fontSize: "0.75rem",
+      fontWeight: "600",
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "0.4rem"
+    }}>
+      <span style={{ width: 6, height: 6, borderRadius: "50%", background: cfg.dot }}></span>
       {status}
     </span>
   );
 }
 
 export default function MyRequests() {
-  const [items, setItems] = useState(INITIAL);
+  const [items] = useState(INITIAL);
+  const [activeTab, setActiveTab] = useState("All Requests");
 
-  const cancel = (id) =>
-    setItems((prev) => prev.map((x) => (x.id === id ? { ...x, status: "Declined", eta: "Cancelled" } : x)));
+  const summary = {
+    Total: items.length,
+    Pending: items.filter(x => x.status === "Pending").length,
+    Accepted: items.filter(x => x.status === "Accepted").length,
+    Rejected: items.filter(x => x.status === "Rejected").length,
+  };
+
+  const tabs = ["All Requests", "Pending", "Accepted", "Rejected"];
+
+  const filteredItems = items.filter(item => {
+    if (activeTab === "All Requests") return true;
+    return item.status === activeTab;
+  });
 
   return (
     <div>
       <div className="hh-page-header">
         <div className="hh-page-title">
           <h1>My Requests</h1>
-          <p>Requests you’ve sent to helpers.</p>
+          <p>Track all the tasks you requested to help</p>
         </div>
-        <span className="hh-badge">
-          <PaperPlaneTilt size={14} weight="duotone" />
-          {items.length} total
-        </span>
       </div>
 
-      <div className="hh-panel">
-        <div style={{ display: "grid", gap: "0.75rem" }}>
-          {items.map((r) => (
-            <div
-              key={r.id}
+      {/* Summary Cards */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "1rem", marginBottom: "1.5rem" }}>
+        {Object.entries(summary).map(([label, count], idx) => {
+          const colors = ["#4f46e5", "#f59e0b", "#22c55e", "#ef4444"];
+          return (
+            <div key={label} style={{ background: "white", padding: "1.25rem", borderRadius: "16px", border: "1px solid var(--border)", display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+              <span style={{ fontSize: "1.5rem", fontWeight: "700", color: colors[idx] }}>{count}</span>
+              <span style={{ color: "var(--text-muted)", fontSize: "0.85rem", fontWeight: "600" }}>{label}</span>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="hh-panel" style={{ background: "white", padding: "1.5rem", borderRadius: "20px" }}>
+        {/* Tabs */}
+        <div style={{ display: "flex", gap: "1rem", borderBottom: "1px solid var(--border)", paddingBottom: "1rem", marginBottom: "1.5rem" }}>
+          {tabs.map(tab => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
               style={{
-                border: "1px solid var(--border)",
-                borderRadius: "18px",
-                padding: "0.9rem",
-                background: "white",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "1rem",
-                flexWrap: "wrap",
+                background: activeTab === tab ? "#1e1b4b" : "transparent",
+                color: activeTab === tab ? "white" : "var(--text-muted)",
+                border: "none",
+                padding: "0.5rem 1rem",
+                borderRadius: "20px",
+                fontWeight: "600",
+                fontSize: "0.85rem",
+                cursor: "pointer",
+                transition: "all 0.2s"
               }}
             >
-              <div style={{ display: "flex", gap: "0.85rem", alignItems: "center", minWidth: 0 }}>
-                <img
-                  src={r.helperPhoto}
-                  alt={r.helperName}
-                  style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 14,
-                    objectFit: "cover",
-                    border: "1px solid var(--border)",
-                    background: "var(--hh-slate-100)",
-                  }}
-                />
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
-                    <strong>{r.taskTitle}</strong>
-                    <StatusPill status={r.status} />
-                  </div>
-                  <div style={{ marginTop: "0.15rem", color: "var(--text-muted)", fontWeight: 700 }}>
-                    Helper: {r.helperName}
-                  </div>
-                  <div style={{ marginTop: "0.35rem", color: "var(--text-muted)", fontWeight: 600 }}>
-                    {r.eta}
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-                <button type="button" className="hh-btn hh-btn-ghost">
-                  View
-                </button>
-                {r.status === "Pending" ? (
-                  <button type="button" className="hh-btn hh-btn-primary" onClick={() => cancel(r.id)}>
-                    Cancel
-                  </button>
-                ) : null}
-              </div>
-            </div>
+              {tab}
+            </button>
           ))}
+        </div>
+
+        {/* Table */}
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+            <thead>
+              <tr style={{ color: "var(--text-muted)", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                <th style={{ padding: "1rem" }}>Task</th>
+                <th style={{ padding: "1rem" }}>Location</th>
+                <th style={{ padding: "1rem" }}>Owner</th>
+                <th style={{ padding: "1rem" }}>Date</th>
+                <th style={{ padding: "1rem" }}>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredItems.map((item, idx) => (
+                <tr key={item.id} style={{ borderTop: idx !== 0 ? "1px solid var(--border)" : "none" }}>
+                  <td style={{ padding: "1rem" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                      <span style={{ background: "#f8f9fa", width: 36, height: 36, borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.2rem" }}>
+                        {item.icon}
+                      </span>
+                      <strong style={{ fontSize: "0.9rem" }}>{item.taskTitle}</strong>
+                    </div>
+                  </td>
+                  <td style={{ padding: "1rem", fontSize: "0.85rem", fontWeight: "500" }}>📍 {item.location}</td>
+                  <td style={{ padding: "1rem" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                      <div style={{ width: 28, height: 28, borderRadius: "50%", background: "#4f46e5", color: "white", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.75rem", fontWeight: "700" }}>
+                        {item.ownerInitial}
+                      </div>
+                      <span style={{ fontSize: "0.85rem", fontWeight: "600" }}>{item.ownerName}</span>
+                    </div>
+                  </td>
+                  <td style={{ padding: "1rem", fontSize: "0.85rem", color: "var(--text-muted)", fontWeight: "500" }}>
+                    📅 {item.date}
+                  </td>
+                  <td style={{ padding: "1rem" }}>
+                    <StatusBadge status={item.status} />
+                  </td>
+                </tr>
+              ))}
+              {filteredItems.length === 0 && (
+                <tr>
+                  <td colSpan={5} style={{ padding: "2rem", textAlign: "center", color: "var(--text-muted)", fontSize: "0.9rem" }}>
+                    No requests found for this filter.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

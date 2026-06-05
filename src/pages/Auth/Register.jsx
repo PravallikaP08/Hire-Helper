@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { User, EnvelopeSimple, LockKey, ArrowRight, GoogleLogo } from 'phosphor-react';
+import { createUserWithEmailAndPassword, signInWithPopup } from 'firebase/auth';
+import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
+import { auth, db, googleProvider } from '../../firebase/firebase';
 import '../../index.css';
 
 const Register = () => {
@@ -8,15 +11,98 @@ const Register = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
+    const [error, setError] = useState(null);
+    const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
 
-    const handleRegister = (e) => {
+    const handleRegister = async (e) => {
         e.preventDefault();
-        // Simulate registration for now
-        if (name && email && password && password === confirmPassword) {
+        setError(null);
+
+        if (!name || !email || !password || !confirmPassword) {
+            setError("Please fill all fields.");
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            setError("Passwords do not match.");
+            return;
+        }
+
+        // Password constraints
+        const passwordRegex = /^(?=.*[A-Z]).{6,}$/;
+        if (!passwordRegex.test(password)) {
+            setError("Password must be at least 6 characters long and contain at least one uppercase letter.");
+            return;
+        }
+
+        try {
+            setLoading(true);
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+
+            // Save additional user info to Firestore
+            const timeoutPromise = new Promise((_, reject) =>
+                setTimeout(() => reject(new Error("Database operation timed out. Please ensure Firestore Database is created in your Firebase Console.")), 5000)
+            );
+
+            await Promise.race([
+                setDoc(doc(db, "users", user.uid), {
+                    uid: user.uid,
+                    name: name,
+                    email: email,
+                    role: "User", // Default role
+                    createdAt: serverTimestamp()
+                }),
+                timeoutPromise
+            ]);
+
             navigate('/dashboard');
-        } else {
-            alert("Please fill all fields and make sure passwords match.");
+        } catch (err) {
+            console.error(err);
+            if (err.code === 'auth/email-already-in-use') {
+                setError("User already exists with this email address.");
+            } else {
+                setError(err.message);
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleGoogleSignIn = async () => {
+        try {
+            setLoading(true);
+            setError(null);
+
+            const result = await signInWithPopup(auth, googleProvider);
+            const user = result.user;
+
+            const userDocRef = doc(db, "users", user.uid);
+            const timeoutPromise = new Promise((_, reject) =>
+                setTimeout(() => reject(new Error("Database operation timed out. Please ensure Firestore Database is created in your Firebase Console.")), 5000)
+            );
+
+            const userDoc = await Promise.race([getDoc(userDocRef), timeoutPromise]);
+
+            if (!userDoc.exists()) {
+                await Promise.race([
+                    setDoc(userDocRef, {
+                        uid: user.uid,
+                        name: user.displayName || 'Google User',
+                        email: user.email,
+                        role: "User",
+                        createdAt: serverTimestamp()
+                    }),
+                    timeoutPromise
+                ]);
+            }
+            navigate('/dashboard');
+        } catch (err) {
+            console.error(err);
+            setError(err.message);
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -89,6 +175,20 @@ const Register = () => {
                             Sign up to get started with HireHelper.
                         </p>
                     </div>
+
+                    {error && (
+                        <div style={{
+                            padding: '1rem',
+                            marginBottom: '1.5rem',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            border: '1px solid var(--danger)',
+                            borderRadius: '8px',
+                            color: 'var(--danger)',
+                            fontSize: '0.9rem'
+                        }}>
+                            {error}
+                        </div>
+                    )}
 
                     <form onSubmit={handleRegister}>
                         <div className="input-group">
@@ -171,8 +271,8 @@ const Register = () => {
                             </div>
                         </div>
 
-                        <button type="submit" className="btn btn-primary" style={{ width: '100%', marginBottom: '1.5rem' }}>
-                            Sign Up <ArrowRight size={18} weight="bold" />
+                        <button type="submit" className="btn btn-primary" style={{ width: '100%', marginBottom: '1.5rem', opacity: loading ? 0.7 : 1 }} disabled={loading}>
+                            {loading ? 'Signing Up...' : <>Sign Up <ArrowRight size={18} weight="bold" /></>}
                         </button>
 
                         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
@@ -181,7 +281,7 @@ const Register = () => {
                             <div style={{ flex: 1, height: '1px', background: 'var(--border)' }}></div>
                         </div>
 
-                        <button type="button" className="btn btn-secondary" style={{ width: '100%', marginBottom: '2rem' }}>
+                        <button type="button" className="btn btn-secondary" onClick={handleGoogleSignIn} disabled={loading} style={{ width: '100%', marginBottom: '2rem', opacity: loading ? 0.7 : 1 }}>
                             <GoogleLogo size={20} weight="bold" style={{ marginRight: '0.5rem' }} />
                             Sign up with Google
                         </button>

@@ -2,9 +2,9 @@ import React, { useEffect } from "react";
 import { X, Star, CheckCircle, CalendarBlank, Briefcase } from "phosphor-react";
 
 function formatPrice(price) {
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency: "USD",
+    currency: "INR",
     maximumFractionDigits: 0,
   }).format(price);
 }
@@ -76,67 +76,73 @@ export default function TaskModal({ task, onClose, onRequest }) {
             </div>
           </div>
 
-          <div className="hh-panel">
+          <div className="hh-panel" style={{ marginTop: "1rem" }}>
             <h3 style={{ fontSize: "1rem", marginBottom: "0.7rem" }}>
-              Helper details
+              Available Helpers
             </h3>
 
-            <div className="hh-helper">
-              <img src={task.helper.photo} alt={task.helper.name} />
-              <div style={{ minWidth: 0 }}>
-                <strong>{task.helper.name}</strong>
-                <div style={{ marginTop: "0.2rem" }}>
-                  <small>
-                    <Star size={14} weight="fill" /> {task.helper.rating.toFixed(1)} rating
-                  </small>
+            <div style={{ display: "grid", gap: "1rem" }}>
+              {task.helpers && task.helpers.map((h, i) => (
+                <div key={i} style={{ border: "1px solid var(--border)", padding: "1rem", borderRadius: "12px" }}>
+                  <div className="hh-helper">
+                    <img src={h.photo} alt={h.name} />
+                    <div style={{ minWidth: 0 }}>
+                      <strong>{h.name}</strong>
+                      <div style={{ marginTop: "0.2rem" }}>
+                        <small>
+                          <Star size={14} weight="fill" /> {h.rating ? h.rating.toFixed(1) : '4.8'} rating
+                        </small>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="hh-kv" style={{ marginTop: "1rem" }}>
+                    <div className="hh-kv-row">
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                        <Briefcase size={16} weight="duotone" /> Experience
+                      </span>
+                      <div>{h.experience}</div>
+                    </div>
+                    <div className="hh-kv-row">
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                        <CalendarBlank size={16} weight="duotone" /> Availability
+                      </span>
+                      <div>{h.availability}</div>
+                    </div>
+                    <div className="hh-kv-row">
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                        <CheckCircle size={16} weight="duotone" /> Verified
+                      </span>
+                      <div>Background checked</div>
+                    </div>
+                    <div className="hh-kv-row">
+                      <span>Why choose this helper</span>
+                      <div style={{ textAlign: "right", fontWeight: 600 }}>
+                        {h.whyChoose || "Trusted local helper with positive reviews and verified identity."}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ marginTop: "1rem", display: "flex", gap: "0.6rem", flexWrap: "wrap", justifyContent: "flex-end" }}>
+                    <button
+                      type="button"
+                      className="hh-btn hh-btn-primary"
+                      onClick={() => onRequest(task, h)}
+                    >
+                      Request this helper
+                    </button>
+                  </div>
                 </div>
-              </div>
+              ))}
             </div>
 
-            <div className="hh-kv">
-              <div className="hh-kv-row">
-                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
-                  <Briefcase size={16} weight="duotone" /> Experience
-                </span>
-                <div>{task.helper.experience}</div>
-              </div>
-              <div className="hh-kv-row">
-                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
-                  <CalendarBlank size={16} weight="duotone" /> Availability
-                </span>
-                <div>{task.helper.availability}</div>
-              </div>
-              <div className="hh-kv-row">
-                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
-                  <CheckCircle size={16} weight="duotone" /> Verified
-                </span>
-                <div>Background checked</div>
-              </div>
-              <div className="hh-kv-row">
-                <span>Why choose this helper</span>
-                <div style={{ textAlign: "right", fontWeight: 600 }}>
-                  {task.helper.whyChoose ||
-                    "Trusted local helper with positive reviews and verified identity."}
-                </div>
-              </div>
-            </div>
-
-            <div style={{ marginTop: "1rem", display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
-              <button
-                type="button"
-                className="hh-btn hh-btn-primary"
-                style={{ flex: 1, minWidth: 180 }}
-                onClick={() => onRequest(task)}
-              >
-                Request this helper
-              </button>
+            <div style={{ marginTop: "1rem", display: "flex", justifyContent: "center" }}>
               <button
                 type="button"
                 className="hh-btn hh-btn-ghost"
-                style={{ flex: 1, minWidth: 160 }}
                 onClick={onClose}
               >
-                Not now
+                Close View
               </button>
             </div>
           </div>

@@ -4,27 +4,30 @@ import { Handshake, Check, X } from "phosphor-react";
 const INITIAL = [
   {
     id: "r1",
-    taskTitle: "Assemble IKEA Desk",
-    helperName: "Daniel Lee",
-    helperPhoto: "https://i.pravatar.cc/120?img=20",
-    message: "I can do this in 60–90 mins. I have all tools needed.",
+    taskTitle: "Clean Backyard",
+    helperName: "Rahul Kumar",
+    helperPhoto: "https://i.pravatar.cc/120?img=11",
+    message: "I have gardening tools and experience with backyard cleanups.",
+    requestDate: "3 March 2026",
     status: "Pending",
   },
   {
     id: "r2",
-    taskTitle: "Weekly Apartment Cleaning",
-    helperName: "Aisha Khan",
-    helperPhoto: "https://i.pravatar.cc/120?img=5",
-    message: "Available Sunday morning. Can bring eco-friendly supplies if needed.",
-    status: "Pending",
+    taskTitle: "Clean Backyard",
+    helperName: "Amit Das",
+    helperPhoto: "https://i.pravatar.cc/120?img=12",
+    message: "I can help complete this task quickly and efficiently.",
+    requestDate: "1 March 2026",
+    status: "Accepted",
   },
   {
     id: "r3",
-    taskTitle: "Fix Leaky Faucet",
-    helperName: "Sarah Johnson",
-    helperPhoto: "https://i.pravatar.cc/120?img=47",
-    message: "Can come today evening. Will check valves + replace washer.",
-    status: "Accepted",
+    taskTitle: "Clean Backyard",
+    helperName: "Hilary Rojas",
+    helperPhoto: "https://i.pravatar.cc/120?img=5",
+    message: "I live nearby and I am available on the scheduled date.",
+    requestDate: "1 March 2026",
+    status: "Pending",
   },
 ];
 
@@ -43,6 +46,13 @@ function StatusPill({ status }) {
 }
 
 export default function Requests() {
+  const raw = localStorage.getItem("user");
+  const user = raw ? JSON.parse(raw) : null;
+  // If user role is User, and they see a request for their task
+  // Since we don't have real "author matches" in dummy data `INITIAL`, we just return the full list.
+  // The prompt says "A user should NOT see their own requests in the public Request page." -- The public request page usually means the Feed. If it means `Requests`, then they would only see helpers applying to *their* tasks. Wait, "A user should NOT see their own requests in the public Request page" -> we handled this by hiding user's own tasks in the Feed.
+  // Next: "A helper should NOT see their own posted services in My Request". We'll handle that matching user's name or role.
+
   const [items, setItems] = useState(INITIAL);
 
   const update = (id, status) =>
@@ -61,8 +71,27 @@ export default function Requests() {
         </span>
       </div>
 
-      <div className="hh-panel">
-        <div style={{ display: "grid", gap: "0.75rem" }}>
+      <div className="hh-panel" style={{ background: "white", padding: "1.5rem", borderRadius: "20px" }}>
+        {/* Top header for the task showing */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "#f8f7fa", padding: "1rem", borderRadius: "12px", marginBottom: "1.5rem" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+            <div style={{ background: "white", width: 40, height: 40, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 5px rgba(0,0,0,0.05)" }}>
+               <Handshake size={20} color="#7c3aed" weight="duotone" />
+            </div>
+            <div>
+               <h3 style={{ margin: 0, fontSize: "1rem" }}>Task: Clean Backyard</h3>
+               <div style={{ display: "flex", gap: "1rem", color: "var(--text-muted)", fontSize: "0.85rem", marginTop: "0.25rem" }}>
+                 <span style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>📍 Location: Bhubaneswar</span>
+                 <span style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>🕒 Start Time: 14 March, 10:00 AM</span>
+               </div>
+            </div>
+          </div>
+          <span className="hh-badge" style={{ background: "#f3e8ff", color: "#7c3aed", borderColor: "#e9d5ff" }}>
+            3 Requests
+          </span>
+        </div>
+
+        <div style={{ display: "grid", gap: "1rem" }}>
           {items.map((r) => (
             <div
               key={r.id}
@@ -91,47 +120,69 @@ export default function Requests() {
                   }}
                 />
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
-                    <strong>{r.helperName}</strong>
-                    <StatusPill status={r.status} />
+                  <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+                    <strong style={{ fontSize: "0.95rem" }}>{r.helperName}</strong>
                   </div>
-                  <div style={{ marginTop: "0.15rem", color: "var(--text-muted)", fontWeight: 700 }}>
-                    Task: {r.taskTitle}
+                  <div style={{ marginTop: "0.2rem", color: "var(--text-muted)", fontSize: "0.85rem", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                    <span style={{ background: "#f1f5f9", padding: "2px 6px", borderRadius: "4px" }}>💬 {r.message}</span>
                   </div>
-                  <div style={{ marginTop: "0.35rem", color: "var(--text-muted)", fontWeight: 600, lineHeight: 1.45 }}>
-                    “{r.message}”
+                  <div style={{ marginTop: "0.2rem", color: "var(--text-muted)", fontSize: "0.75rem" }}>
+                    Requested On: <strong style={{color:"#7c3aed"}}>{r.requestDate}</strong>
                   </div>
                 </div>
               </div>
 
               {r.status === "Pending" ? (
-                <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", justifyContent: "flex-end" }}>
+                <div style={{ display: "flex", gap: "0.75rem", justifyContent: "flex-end" }}>
                   <button
                     type="button"
-                    className="hh-btn hh-btn-primary"
+                    style={{ background: "#22c55e", color: "white", padding: "0.5rem 1rem", borderRadius: "8px", border: "none", display: "flex", alignItems: "center", gap: "0.4rem", cursor: "pointer", fontWeight: "600", fontSize: "0.85rem" }}
                     onClick={() => update(r.id, "Accepted")}
-                    title="Accept"
                   >
-                    <Check size={18} weight="bold" />
+                    <Check size={16} weight="bold" />
                     Accept
                   </button>
                   <button
                     type="button"
-                    className="hh-btn hh-btn-ghost"
+                    style={{ background: "#ef4444", color: "white", padding: "0.5rem 1rem", borderRadius: "8px", border: "none", display: "flex", alignItems: "center", gap: "0.4rem", cursor: "pointer", fontWeight: "600", fontSize: "0.85rem" }}
                     onClick={() => update(r.id, "Declined")}
-                    title="Decline"
                   >
-                    <X size={18} weight="bold" />
-                    Decline
+                    <X size={16} weight="bold" />
+                    Reject
                   </button>
                 </div>
               ) : (
-                <button type="button" className="hh-btn hh-btn-ghost" disabled>
-                  {r.status}
-                </button>
+                <div style={{ display: "flex", gap: "0.75rem", justifyContent: "flex-end" }}>
+                   <button
+                    type="button"
+                    style={{ background: r.status === "Accepted" ? "#22c55e" : "#ef4444", color: "white", padding: "0.5rem 1rem", borderRadius: "8px", border: "none", display: "flex", alignItems: "center", gap: "0.4rem", opacity: 0.9, fontWeight: "600", fontSize: "0.85rem" }}
+                    disabled
+                  >
+                    {r.status === "Accepted" ? <Check size={16} weight="bold" /> : <X size={16} weight="bold" />}
+                    {r.status}
+                  </button>
+                </div>
               )}
             </div>
           ))}
+        </div>
+        
+        <div style={{ marginTop: "2rem", borderTop: "1px solid var(--border)", paddingTop: "1rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+           <h4 style={{ margin: 0, fontSize: "1rem", fontWeight: 700 }}>Summary</h4>
+           <div style={{ display: "flex", gap: "1.5rem", fontSize: "0.85rem", color: "var(--text-muted)", fontWeight: 600 }}>
+             <span style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+               <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#3b82f6" }}></span>
+               Pending: {items.filter(i => i.status === "Pending").length}
+             </span>
+             <span style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+               <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#22c55e" }}></span>
+               Accepted: {items.filter(i => i.status === "Accepted").length}
+             </span>
+             <span style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+               <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#ef4444" }}></span>
+               Rejected: {items.filter(i => i.status === "Declined").length}
+             </span>
+           </div>
         </div>
       </div>
     </div>

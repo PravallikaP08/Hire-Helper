@@ -6,7 +6,7 @@ export const TASK_CATEGORIES = [
   "Repairs",
 ];
 
-export const TASKS = [
+const DUMMY_TASKS = [
   {
     id: "t1",
     title: "Fix Leaky Faucet",
@@ -176,6 +176,9 @@ export const TASKS = [
     },
   }
 ];
+
+const savedTasks = localStorage.getItem("hh_tasks");
+export const TASKS = savedTasks ? JSON.parse(savedTasks) : DUMMY_TASKS;
 
 export const NEARBY_HELPERS = [
   {
